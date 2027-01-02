@@ -6,7 +6,7 @@ import pytest
 
 from scripts.validate_gold_star_runtime_authority import validate_registry
 
-REGISTRY = Path(__file__).resolve().parents[1] / "docs/qa/gold_star_registry.json"
+REGISTRY = Path(__file__).resolve().parents[1] / "docs/qa/gold_standard_registry.json"
 
 
 def test_canonical_runtime_registry_has_unique_exact_authority_and_clean_supersession():
@@ -31,8 +31,8 @@ def test_rejects_two_exact_authorities_for_same_normalized_query():
 def test_rejects_superseded_record_with_serving_authority():
     data = json.loads(REGISTRY.read_text(encoding="utf-8"))
     record = next(r for r in data["records"] if r.get("status") == "SUPERSEDED_GOLD_STANDARD" and isinstance(r.get("gold_star_capabilities"), dict))
-    record["gold_star_capabilities"]["exact_answer_authority"] = True
-    with pytest.raises(ValueError, match="superseded record must set exact_answer_authority=false"):
+    record["gold_star_capabilities"]["exact_question_only_serving"] = True
+    with pytest.raises(ValueError, match="superseded record must not enable exact-question-only serving"):
         validate_registry(data)
 
 
@@ -48,9 +48,9 @@ def test_historical_secondary_2810_approval_does_not_grant_runtime_authority():
     from general_guide_gold_standards import resolve_exact_gold_standard
 
     query = "How do fear, identity, belonging, and status influence judgment?"
-    secondary = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    canonical_path = REGISTRY.with_name("gold_standard_registry.json")
-    canonical = json.loads(canonical_path.read_text(encoding="utf-8"))
+    secondary_path = REGISTRY.with_name("gold_star_registry.json")
+    secondary = json.loads(secondary_path.read_text(encoding="utf-8"))
+    canonical = json.loads(REGISTRY.read_text(encoding="utf-8"))
 
     historical = next(
         record for record in secondary["records"]

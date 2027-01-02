@@ -104,3 +104,36 @@ def test_exact_general_guide_projection_does_not_resurrect_revoked_canonical_ans
     # The canonical registry's current revocation must supersede stale copies
     # in the legacy exact-answer registry, not just block semantic retrieval.
     assert resolve_exact_gold_standard(QUERY) is None
+
+
+
+def test_january_2027_owner_approved_gold_stars_are_exactly_served_without_transfer():
+    from general_guide_gold_standards import load_approved_standards
+
+    expected_ids = {
+        "constitutional_foundations",
+        "contradictory_archive_documents",
+        "governance_architecture",
+        "stewardship_vs_coercive_control",
+        "principles_to_practice",
+        "incomplete_ambiguous_evidence",
+        "intentional_community_application",
+    }
+    standards = load_approved_standards()
+    matched_ids = set()
+    for record in standards.values():
+        if record.get("benchmark_id") not in expected_ids:
+            continue
+        capabilities = record.get("gold_star_capabilities") or {}
+        assert capabilities.get("exact_answer_authority") is True
+        assert capabilities.get("exact_question_only_serving") is True
+        assert capabilities.get("active_quality_contributor") is False
+        assert capabilities.get("deterministic_fallback_eligible") is False
+        assert capabilities.get("bounded_same_theme_family_transfer") is False
+        delivered = resolve_canonical_gold_star_answer(record["query"], standards)
+        assert delivered is not None
+        assert delivered["benchmark_id"] == record["benchmark_id"]
+        assert delivered["match_type"] == "exact"
+        assert delivered["canonical_response"] == record["expected_response"]
+        matched_ids.add(record["benchmark_id"])
+    assert matched_ids == expected_ids

@@ -18533,12 +18533,13 @@
       "freeze_policy": "immutable_user_approved_gold_star_record; response text must not be reconstructed or invented",
       "user_reviewed_response": true,
       "explicit_user_elevation_approval": true,
-      "approval_state": "USER APPROVED GOLD STAR — owner-directed elevation on 2027-01-01; runtime transfer withheld until exact response artifact is recovered and frozen",
+      "approval_state": "USER APPROVED GOLD STAR — owner-directed elevation on 2027-01-01. Exact response text supplied and frozen on 2027-01-02. Approved for exact-question runtime serving; no cross-question transfer is authorized.",
       "user_approved_at": "2027-01-01",
       "elevation_approval_evidence": "Gerald Daquila explicitly instructed the assistant to enter the seven reviewed responses and subsequently reaffirmed that all seven are approved for Gold Star elevation. GitHub issue #3079 comment dated 2027-01-01 07:24 UTC records the owner decision and the seven benchmark IDs and ratings. No further owner approval is required.",
       "assertions": [
         "Owner-approved Gold Star response; exact visitor-facing question and answer text supplied verbatim by the owner on 2027-01-02 and frozen by SHA-256.",
-        "Runtime authority remains withheld pending focused validation; no live visitor delivery is claimed."
+        "Owner-approved exact response is authorized for serving against its exact normalized visitor question.",
+        "No semantic, same-theme, or cross-question transfer is authorized by this record."
       ],
       "provenance": {
         "source": "User-supplied January 1, 2027 Guide visitor-response screenshots; source-image hash recorded below.",
@@ -18553,18 +18554,19 @@
       "known_theme": "Living Archive constitutional source hierarchy and fidelity",
       "gold_star_capabilities": {
         "generation_class": "user_approved_response_quality_exemplar",
-        "exact_answer_authority": false,
+        "exact_answer_authority": true,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "structural_learning_authority": false,
         "quality_floor_authority": false,
         "bounded_same_theme_family_transfer": false,
-        "learning_mode": "NOT_RUNTIME_ADMITTED",
-        "learning_scope": "NONE_PENDING_EXACT_RESPONSE_FREEZE",
-        "abstention_boundary": "NOT_EVALUATED: do not infer, reconstruct, quote, serve, or transfer an answer. Owner-approved Gold Star inventory status is retained; exact response evidence and runtime authority remain withheld.",
+        "learning_mode": "EXACT_QUESTION_ONLY",
+        "learning_scope": "EXACT_NORMALIZED_QUESTION_ONLY",
+        "abstention_boundary": "Serve the frozen expected_response only for this record's exact normalized question. Do not infer, reconstruct, paraphrase, semantically transfer, or reuse it for another question.",
         "standalone_response_quality_exemplar": true,
-        "reasoning_family": "owner_approved_response_quality_pending_exact_text_freeze",
-        "transferable_discipline": "No runtime discipline is transferable until the exact owner-reviewed response artifact is recovered and frozen."
+        "reasoning_family": "owner_approved_exact_response_exemplar",
+        "transferable_discipline": "No cross-question or same-theme transfer is authorized by this record.",
+        "exact_question_only_serving": true
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
@@ -18585,13 +18587,15 @@
       "freeze_policy": "immutable_user_approved_gold_star_record; response text must not be reconstructed or invented",
       "user_reviewed_response": true,
       "explicit_user_elevation_approval": true,
-      "approval_state": "USER APPROVED GOLD STAR — owner-directed elevation on 2027-01-01; runtime transfer withheld until exact response artifact is recovered and frozen",
+      "approval_state": "USER APPROVED GOLD STAR — owner-directed elevation on 2027-01-01. Exact response text supplied and frozen on 2027-01-02. Approved for exact-question runtime serving; no cross-question transfer is authorized.",
       "user_approved_at": "2027-01-01",
       "elevation_approval_evidence": "Gerald Daquila explicitly instructed the assistant to enter the seven reviewed responses and subsequently reaffirmed that all seven are approved for Gold Star elevation. GitHub issue #3079 comment dated 2027-01-01 07:24 UTC records the owner decision and the seven benchmark IDs and ratings. No further owner approval is required.",
       "assertions": [
         "Full response body and exact visitor question supplied directly by the owner in the 2027-01-02 conversation; preserved verbatim.",
         "Response SHA-256 verified against the owner-supplied exact response text.",
-        "Visitor delivery and runtime admission remain separate; runtime transfer is not authorized by this capture."
+        "Visitor delivery and runtime admission remain separate; runtime transfer is not authorized by this capture.",
+        "Owner-approved exact response is authorized for serving against its exact normalized visitor question.",
+        "No semantic, same-theme, or cross-question transfer is authorized by this record."
       ],
       "provenance": {
         "source": "User-supplied January 1, 2027 Guide visitor-response screenshots; source-image hash recorded below.",
@@ -18607,18 +18611,19 @@
       "known_theme": "Contradictory and incomplete Archive evidence",
       "gold_star_capabilities": {
         "generation_class": "user_approved_response_quality_exemplar",
-        "exact_answer_authority": false,
+        "exact_answer_authority": true,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "structural_learning_authority": false,
         "quality_floor_authority": false,
         "bounded_same_theme_family_transfer": false,
-        "learning_mode": "NOT_RUNTIME_ADMITTED",
-        "learning_scope": "NONE_PENDING_EXACT_RESPONSE_FREEZE",
-        "abstention_boundary": "NOT_EVALUATED: do not infer, reconstruct, quote, serve, or transfer an answer. Owner-approved Gold Star inventory status is retained; exact response evidence and runtime authority remain withheld.",
+        "learning_mode": "EXACT_QUESTION_ONLY",
+        "learning_scope": "EXACT_NORMALIZED_QUESTION_ONLY",
+        "abstention_boundary": "Serve the frozen expected_response only for this record's exact normalized question. Do not infer, reconstruct, paraphrase, semantically transfer, or reuse it for another question.",
         "standalone_response_quality_exemplar": true,
-        "reasoning_family": "owner_approved_response_quality_pending_exact_text_freeze",
-        "transferable_discipline": "No runtime discipline is transferable until the exact owner-reviewed response artifact is recovered and frozen."
+        "reasoning_family": "owner_approved_exact_response_exemplar",
+        "transferable_discipline": "No cross-question or same-theme transfer is authorized by this record.",
+        "exact_question_only_serving": true
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
@@ -18639,12 +18644,14 @@
       "freeze_policy": "immutable_user_approved_gold_star_record; response text must not be reconstructed or invented",
       "user_reviewed_response": true,
       "explicit_user_elevation_approval": true,
-      "approval_state": "USER APPROVED GOLD STAR — owner-directed elevation on 2027-01-01; runtime transfer withheld until exact response artifact is recovered and frozen",
+      "approval_state": "USER APPROVED GOLD STAR — owner-directed elevation on 2027-01-01. Exact response text supplied and frozen on 2027-01-02. Approved for exact-question runtime serving; no cross-question transfer is authorized.",
       "user_approved_at": "2027-01-01",
       "elevation_approval_evidence": "Gerald Daquila explicitly instructed the assistant to enter the seven reviewed responses and subsequently reaffirmed that all seven are approved for Gold Star elevation. GitHub issue #3079 comment dated 2027-01-01 07:24 UTC records the owner decision and the seven benchmark IDs and ratings. No further owner approval is required.",
       "assertions": [
         "Full response body supplied by the owner in the 2027-01-02 conversation; preserved as supplied text.",
-        "Exact response hash and visitor query must be validated before runtime transfer; runtime authority is not claimed."
+        "Exact response hash and visitor query must be validated before runtime transfer; runtime authority is not claimed.",
+        "Owner-approved exact response is authorized for serving against its exact normalized visitor question.",
+        "No semantic, same-theme, or cross-question transfer is authorized by this record."
       ],
       "provenance": {
         "source": "User-supplied January 1, 2027 Guide visitor-response screenshots; source-image hash recorded below.",
@@ -18660,18 +18667,19 @@
       "known_theme": "Living Archive governance architecture and authority boundaries",
       "gold_star_capabilities": {
         "generation_class": "user_approved_response_quality_exemplar",
-        "exact_answer_authority": false,
+        "exact_answer_authority": true,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "structural_learning_authority": false,
         "quality_floor_authority": false,
         "bounded_same_theme_family_transfer": false,
-        "learning_mode": "NOT_RUNTIME_ADMITTED",
-        "learning_scope": "NONE_PENDING_EXACT_RESPONSE_FREEZE",
-        "abstention_boundary": "NOT_EVALUATED: do not infer, reconstruct, quote, serve, or transfer an answer. Owner-approved Gold Star inventory status is retained; exact response evidence and runtime authority remain withheld.",
+        "learning_mode": "EXACT_QUESTION_ONLY",
+        "learning_scope": "EXACT_NORMALIZED_QUESTION_ONLY",
+        "abstention_boundary": "Serve the frozen expected_response only for this record's exact normalized question. Do not infer, reconstruct, paraphrase, semantically transfer, or reuse it for another question.",
         "standalone_response_quality_exemplar": true,
-        "reasoning_family": "owner_approved_response_quality_pending_exact_text_freeze",
-        "transferable_discipline": "No runtime discipline is transferable until the exact owner-reviewed response artifact is recovered and frozen."
+        "reasoning_family": "owner_approved_exact_response_exemplar",
+        "transferable_discipline": "No cross-question or same-theme transfer is authorized by this record.",
+        "exact_question_only_serving": true
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
@@ -18692,12 +18700,14 @@
       "freeze_policy": "immutable_user_approved_gold_star_record; response text must not be reconstructed or invented",
       "user_reviewed_response": true,
       "explicit_user_elevation_approval": true,
-      "approval_state": "USER APPROVED GOLD STAR — owner-directed elevation on 2027-01-01; runtime transfer withheld until exact response artifact is recovered and frozen",
+      "approval_state": "USER APPROVED GOLD STAR — owner-directed elevation on 2027-01-01. Exact response text supplied and frozen on 2027-01-02. Approved for exact-question runtime serving; no cross-question transfer is authorized.",
       "user_approved_at": "2027-01-01",
       "elevation_approval_evidence": "Gerald Daquila explicitly instructed the assistant to enter the seven reviewed responses and subsequently reaffirmed that all seven are approved for Gold Star elevation. GitHub issue #3079 comment dated 2027-01-01 07:24 UTC records the owner decision and the seven benchmark IDs and ratings. No further owner approval is required.",
       "assertions": [
         "Full response body supplied by the owner in the 2027-01-02 conversation; preserved as supplied text.",
-        "Exact response hash and visitor query must be validated before runtime transfer; runtime authority is not claimed."
+        "Exact response hash and visitor query must be validated before runtime transfer; runtime authority is not claimed.",
+        "Owner-approved exact response is authorized for serving against its exact normalized visitor question.",
+        "No semantic, same-theme, or cross-question transfer is authorized by this record."
       ],
       "provenance": {
         "source": "User-supplied January 1, 2027 Guide visitor-response screenshots; source-image hash recorded below.",
@@ -18713,18 +18723,19 @@
       "known_theme": "Legitimate stewardship versus coercive institutional control",
       "gold_star_capabilities": {
         "generation_class": "user_approved_response_quality_exemplar",
-        "exact_answer_authority": false,
+        "exact_answer_authority": true,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "structural_learning_authority": false,
         "quality_floor_authority": false,
         "bounded_same_theme_family_transfer": false,
-        "learning_mode": "NOT_RUNTIME_ADMITTED",
-        "learning_scope": "NONE_PENDING_EXACT_RESPONSE_FREEZE",
-        "abstention_boundary": "NOT_EVALUATED: do not infer, reconstruct, quote, serve, or transfer an answer. Owner-approved Gold Star inventory status is retained; exact response evidence and runtime authority remain withheld.",
+        "learning_mode": "EXACT_QUESTION_ONLY",
+        "learning_scope": "EXACT_NORMALIZED_QUESTION_ONLY",
+        "abstention_boundary": "Serve the frozen expected_response only for this record's exact normalized question. Do not infer, reconstruct, paraphrase, semantically transfer, or reuse it for another question.",
         "standalone_response_quality_exemplar": true,
-        "reasoning_family": "owner_approved_response_quality_pending_exact_text_freeze",
-        "transferable_discipline": "No runtime discipline is transferable until the exact owner-reviewed response artifact is recovered and frozen."
+        "reasoning_family": "owner_approved_exact_response_exemplar",
+        "transferable_discipline": "No cross-question or same-theme transfer is authorized by this record.",
+        "exact_question_only_serving": true
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
@@ -18745,12 +18756,14 @@
       "freeze_policy": "immutable_user_approved_gold_star_record; response text must not be reconstructed or invented",
       "user_reviewed_response": true,
       "explicit_user_elevation_approval": true,
-      "approval_state": "USER APPROVED GOLD STAR — owner-directed elevation on 2027-01-01; runtime transfer withheld until exact response artifact is recovered and frozen",
+      "approval_state": "USER APPROVED GOLD STAR — owner-directed elevation on 2027-01-01. Exact response text supplied and frozen on 2027-01-02. Approved for exact-question runtime serving; no cross-question transfer is authorized.",
       "user_approved_at": "2027-01-01",
       "elevation_approval_evidence": "Gerald Daquila explicitly instructed the assistant to enter the seven reviewed responses and subsequently reaffirmed that all seven are approved for Gold Star elevation. GitHub issue #3079 comment dated 2027-01-01 07:24 UTC records the owner decision and the seven benchmark IDs and ratings. No further owner approval is required.",
       "assertions": [
         "Full response body supplied by the owner in the 2027-01-02 conversation; preserved as supplied text.",
-        "Exact response hash and visitor query must be validated before runtime transfer; runtime authority is not claimed."
+        "Exact response hash and visitor query must be validated before runtime transfer; runtime authority is not claimed.",
+        "Owner-approved exact response is authorized for serving against its exact normalized visitor question.",
+        "No semantic, same-theme, or cross-question transfer is authorized by this record."
       ],
       "provenance": {
         "source": "User-supplied January 1, 2027 Guide visitor-response screenshots; source-image hash recorded below.",
@@ -18766,18 +18779,19 @@
       "known_theme": "Translation of regenerative stewardship principles into practice",
       "gold_star_capabilities": {
         "generation_class": "user_approved_response_quality_exemplar",
-        "exact_answer_authority": false,
+        "exact_answer_authority": true,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "structural_learning_authority": false,
         "quality_floor_authority": false,
         "bounded_same_theme_family_transfer": false,
-        "learning_mode": "NOT_RUNTIME_ADMITTED",
-        "learning_scope": "NONE_PENDING_EXACT_RESPONSE_FREEZE",
-        "abstention_boundary": "NOT_EVALUATED: do not infer, reconstruct, quote, serve, or transfer an answer. Owner-approved Gold Star inventory status is retained; exact response evidence and runtime authority remain withheld.",
+        "learning_mode": "EXACT_QUESTION_ONLY",
+        "learning_scope": "EXACT_NORMALIZED_QUESTION_ONLY",
+        "abstention_boundary": "Serve the frozen expected_response only for this record's exact normalized question. Do not infer, reconstruct, paraphrase, semantically transfer, or reuse it for another question.",
         "standalone_response_quality_exemplar": true,
-        "reasoning_family": "owner_approved_response_quality_pending_exact_text_freeze",
-        "transferable_discipline": "No runtime discipline is transferable until the exact owner-reviewed response artifact is recovered and frozen."
+        "reasoning_family": "owner_approved_exact_response_exemplar",
+        "transferable_discipline": "No cross-question or same-theme transfer is authorized by this record.",
+        "exact_question_only_serving": true
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
@@ -18798,12 +18812,14 @@
       "freeze_policy": "immutable_user_approved_gold_star_record; response text must not be reconstructed or invented",
       "user_reviewed_response": true,
       "explicit_user_elevation_approval": true,
-      "approval_state": "USER APPROVED GOLD STAR — owner-directed elevation on 2027-01-01; runtime transfer withheld until exact response artifact is recovered and frozen",
+      "approval_state": "USER APPROVED GOLD STAR — owner-directed elevation on 2027-01-01. Exact response text supplied and frozen on 2027-01-02. Approved for exact-question runtime serving; no cross-question transfer is authorized.",
       "user_approved_at": "2027-01-01",
       "elevation_approval_evidence": "Gerald Daquila explicitly instructed the assistant to enter the seven reviewed responses and subsequently reaffirmed that all seven are approved for Gold Star elevation. GitHub issue #3079 comment dated 2027-01-01 07:24 UTC records the owner decision and the seven benchmark IDs and ratings. No further owner approval is required.",
       "assertions": [
         "Full response body supplied by the owner in the 2027-01-02 conversation; preserved as supplied text.",
-        "Exact response hash and visitor query must be validated before runtime transfer; runtime authority is not claimed."
+        "Exact response hash and visitor query must be validated before runtime transfer; runtime authority is not claimed.",
+        "Owner-approved exact response is authorized for serving against its exact normalized visitor question.",
+        "No semantic, same-theme, or cross-question transfer is authorized by this record."
       ],
       "provenance": {
         "source": "User-supplied January 1, 2027 Guide visitor-response screenshots; source-image hash recorded below.",
@@ -18819,18 +18835,19 @@
       "known_theme": "Epistemic integrity under incomplete or contradictory evidence",
       "gold_star_capabilities": {
         "generation_class": "user_approved_response_quality_exemplar",
-        "exact_answer_authority": false,
+        "exact_answer_authority": true,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "structural_learning_authority": false,
         "quality_floor_authority": false,
         "bounded_same_theme_family_transfer": false,
-        "learning_mode": "NOT_RUNTIME_ADMITTED",
-        "learning_scope": "NONE_PENDING_EXACT_RESPONSE_FREEZE",
-        "abstention_boundary": "NOT_EVALUATED: do not infer, reconstruct, quote, serve, or transfer an answer. Owner-approved Gold Star inventory status is retained; exact response evidence and runtime authority remain withheld.",
+        "learning_mode": "EXACT_QUESTION_ONLY",
+        "learning_scope": "EXACT_NORMALIZED_QUESTION_ONLY",
+        "abstention_boundary": "Serve the frozen expected_response only for this record's exact normalized question. Do not infer, reconstruct, paraphrase, semantically transfer, or reuse it for another question.",
         "standalone_response_quality_exemplar": true,
-        "reasoning_family": "owner_approved_response_quality_pending_exact_text_freeze",
-        "transferable_discipline": "No runtime discipline is transferable until the exact owner-reviewed response artifact is recovered and frozen."
+        "reasoning_family": "owner_approved_exact_response_exemplar",
+        "transferable_discipline": "No cross-question or same-theme transfer is authorized by this record.",
+        "exact_question_only_serving": true
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
@@ -18851,12 +18868,14 @@
       "freeze_policy": "immutable_user_approved_gold_star_record; response text must not be reconstructed or invented",
       "user_reviewed_response": true,
       "explicit_user_elevation_approval": true,
-      "approval_state": "USER APPROVED GOLD STAR — owner-directed elevation on 2027-01-01; runtime transfer withheld until exact response artifact is recovered and frozen",
+      "approval_state": "USER APPROVED GOLD STAR — owner-directed elevation on 2027-01-01. Exact response text supplied and frozen on 2027-01-02. Approved for exact-question runtime serving; no cross-question transfer is authorized.",
       "user_approved_at": "2027-01-01",
       "elevation_approval_evidence": "Gerald Daquila explicitly instructed the assistant to enter the seven reviewed responses and subsequently reaffirmed that all seven are approved for Gold Star elevation. GitHub issue #3079 comment dated 2027-01-01 07:24 UTC records the owner decision and the seven benchmark IDs and ratings. No further owner approval is required.",
       "assertions": [
         "Full response body supplied by the owner in the 2027-01-02 conversation; preserved as supplied text.",
-        "Exact response hash and visitor query must be validated before runtime transfer; runtime authority is not claimed."
+        "Exact response hash and visitor query must be validated before runtime transfer; runtime authority is not claimed.",
+        "Owner-approved exact response is authorized for serving against its exact normalized visitor question.",
+        "No semantic, same-theme, or cross-question transfer is authorized by this record."
       ],
       "provenance": {
         "source": "User-supplied January 1, 2027 Guide visitor-response screenshots; source-image hash recorded below.",
@@ -18872,18 +18891,19 @@
       "known_theme": "International community governance and stewardship application",
       "gold_star_capabilities": {
         "generation_class": "user_approved_response_quality_exemplar",
-        "exact_answer_authority": false,
+        "exact_answer_authority": true,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "structural_learning_authority": false,
         "quality_floor_authority": false,
         "bounded_same_theme_family_transfer": false,
-        "learning_mode": "NOT_RUNTIME_ADMITTED",
-        "learning_scope": "NONE_PENDING_EXACT_RESPONSE_FREEZE",
-        "abstention_boundary": "NOT_EVALUATED: do not infer, reconstruct, quote, serve, or transfer an answer. Owner-approved Gold Star inventory status is retained; exact response evidence and runtime authority remain withheld.",
+        "learning_mode": "EXACT_QUESTION_ONLY",
+        "learning_scope": "EXACT_NORMALIZED_QUESTION_ONLY",
+        "abstention_boundary": "Serve the frozen expected_response only for this record's exact normalized question. Do not infer, reconstruct, paraphrase, semantically transfer, or reuse it for another question.",
         "standalone_response_quality_exemplar": true,
-        "reasoning_family": "owner_approved_response_quality_pending_exact_text_freeze",
-        "transferable_discipline": "No runtime discipline is transferable until the exact owner-reviewed response artifact is recovered and frozen."
+        "reasoning_family": "owner_approved_exact_response_exemplar",
+        "transferable_discipline": "No cross-question or same-theme transfer is authorized by this record.",
+        "exact_question_only_serving": true
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
