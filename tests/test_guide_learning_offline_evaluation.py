@@ -35,24 +35,26 @@ def test_registry_is_the_authoritative_gold_standard_floor():
     assert selected, "The mandatory runtime floor must be derived from registry records, not duplicated manually."
     assert all(record.get("query") and record.get("expected_response") for record in selected)
 
-    # Owner-approved inventory records without frozen response artifacts remain
-    # approved, but are not admitted to the runtime learning/evaluation floor.
-    pending_freeze_records = [
+    # The seven newly frozen owner-approved responses are exact-question
+    # serving authorities, not transferable runtime-learning/evaluation lessons.
+    exact_only_records = [
         record for record in registry["records"]
         if record.get("subsystem") == "general-purpose-guide"
         and record.get("status") == "USER_APPROVED_GOLD_STANDARD"
         and record.get("runtime_transfer") is False
-        and record.get("gold_star_capabilities", {}).get("learning_scope")
-        == "NONE_PENDING_EXACT_RESPONSE_FREEZE"
+        and record.get("gold_star_capabilities", {}).get("exact_question_only_serving") is True
     ]
-    assert pending_freeze_records, "The newly approved records must remain visible as non-runtime inventory."
+    assert len(exact_only_records) == 7, "The seven owner-approved exact responses must remain outside the transferable learning floor."
     assert all(
-        record.get("gold_star_capabilities", {}).get("exact_answer_authority") is False
+        record.get("query")
+        and record.get("expected_response")
+        and record.get("expected_response_hash")
+        and record.get("gold_star_capabilities", {}).get("exact_answer_authority") is True
         and record.get("gold_star_capabilities", {}).get("active_quality_contributor") is False
         and record.get("gold_star_capabilities", {}).get("structural_learning_authority") is False
         and record.get("gold_star_capabilities", {}).get("quality_floor_authority") is False
         and record.get("gold_star_capabilities", {}).get("bounded_same_theme_family_transfer") is False
-        for record in pending_freeze_records
+        for record in exact_only_records
     )
     assert baseline["regression_rule"]
     assert baseline["reproducibility"]
