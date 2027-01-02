@@ -239,7 +239,10 @@ def enforce_final_delivery_floor(query: str, payload: Dict[str, Any]) -> Dict[st
         # independently validated baseline must not be admitted.
         result.update({
             "ok": False,
-            "response": "",
+            "response": (
+                "I couldn’t produce a reliable answer because no validated independent "
+                "answer baseline was available. Please try again shortly."
+            ),
             "error_type": "visitor_quality_floor_unavailable",
             "failure_kind": "application_contract",
             "retryable": True,
