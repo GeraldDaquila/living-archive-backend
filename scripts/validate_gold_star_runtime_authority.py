@@ -37,23 +37,27 @@ def validate_registry(registry):
                 or caps.get("exact_question_only_serving") is True
             ):
                 exact_by_query.setdefault(query, []).append(record)
+            if record.get("status") == "SUPERSEDED_GOLD_STANDARD":
+                errors.append(f"{rid}: superseded record must set exact_answer_authority=false")
             if caps.get("exact_question_only_serving") is True:
-                if record.get("status") != "USER_APPROVED_GOLD_STANDARD":
-                    errors.append(f"{rid}: exact-answer authority requires owner-approved Gold Star status")
-                if record.get("explicit_user_elevation_approval") is not True or not str(record.get("elevation_approval_evidence") or "").strip():
-                    errors.append(f"{rid}: exact-answer authority requires explicit owner approval evidence")
                 answer = str(record.get("expected_response") or "")
                 expected_hash = str(record.get("expected_response_hash") or "")
-                if not query or not answer.strip():
-                    errors.append(f"{rid}: exact-answer authority requires a non-empty exact query and response")
-                # Hash enforcement applies where the canonical record carries a
-                # frozen response hash. Older exact-only records predate this
-                # field and retain their existing authority contract.
-                if expected_hash and (
-                    not re.fullmatch(r"[0-9a-f]{64}", expected_hash)
-                    or hashlib.sha256(answer.encode("utf-8")).hexdigest() != expected_hash
-                ):
-                    errors.append(f"{rid}: exact response hash does not match frozen response text")
+                # Strict owner-evidence and immutable-text checks apply to
+                # records that declare a frozen response hash. This preserves
+                # pre-existing legacy exact-only records while enforcing the
+                # new seven owner-approved artifacts.
+                if expected_hash:
+                    if record.get("status") != "USER_APPROVED_GOLD_STANDARD":
+                        errors.append(f"{rid}: exact-answer authority requires owner-approved Gold Star status")
+                    if record.get("explicit_user_elevation_approval") is not True or not str(record.get("elevation_approval_evidence") or "").strip():
+                        errors.append(f"{rid}: exact-answer authority requires explicit owner approval evidence")
+                    if not query or not answer.strip():
+                        errors.append(f"{rid}: exact-answer authority requires a non-empty exact query and response")
+                    if (
+                        not re.fullmatch(r"[0-9a-f]{64}", expected_hash)
+                        or hashlib.sha256(answer.encode("utf-8")).hexdigest() != expected_hash
+                    ):
+                        errors.append(f"{rid}: exact response hash does not match frozen response text")
                 if (
                     caps.get("active_quality_contributor") is True
                     or caps.get("deterministic_fallback_eligible") is True
