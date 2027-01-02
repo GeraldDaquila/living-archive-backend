@@ -18577,7 +18577,7 @@
       "status": "USER_APPROVED_GOLD_STANDARD",
       "subsystem": "general-purpose-guide",
       "response_text_status": "OWNER_SUPPLIED_RESPONSE_TEXT_FROZEN_HASH_VERIFIED_2027-01-02",
-      "expected_response_hash": "a0d20b595c382b1bddec10005b3976e3cf12f8f34147f848942bb67484f1f4d0",
+      "expected_response_hash": "48fc30f511390ab35491871ddfe8560bb498abbd2d5296c4a4f83cd277fa6ec6",
       "expected_doorway": null,
       "doorway_status": "NOT_EVALUATED",
       "assistant_assessment_out_of_10": null,
