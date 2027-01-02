@@ -74,10 +74,20 @@ def test_every_approved_gold_star_has_a_complete_or_explicitly_withheld_doorway(
             if record.get("doorway_status") == "NOT_EVALUATED":
                 capabilities = record.get("gold_star_capabilities") or {}
                 boundary = capabilities.get("abstention_boundary", "")
-                assert capabilities.get("exact_answer_authority") is False, record["benchmark_id"]
-                assert capabilities.get("deterministic_fallback_eligible") is False, record["benchmark_id"]
-                assert "NOT_EVALUATED" in boundary or "NOT_EVALUATED" in record.get("historical_transfer_boundary", ""), record["benchmark_id"]
-                assert any(phrase in boundary.casefold() for phrase in ("do not infer", "no diagnosis or claim to know")), record["benchmark_id"]
+                exact_only = capabilities.get("exact_question_only_serving") is True
+                if exact_only:
+                    # A withheld doorway does not withhold the owner-approved
+                    # answer itself. Exact-question serving remains distinct
+                    # from semantic transfer, fallback, and doorway authority.
+                    assert capabilities.get("exact_answer_authority") is True, record["benchmark_id"]
+                    assert capabilities.get("deterministic_fallback_eligible") is False, record["benchmark_id"]
+                    assert capabilities.get("bounded_same_theme_family_transfer") is False, record["benchmark_id"]
+                    assert "exact normalized question" in boundary.casefold(), record["benchmark_id"]
+                else:
+                    assert capabilities.get("exact_answer_authority") is False, record["benchmark_id"]
+                    assert capabilities.get("deterministic_fallback_eligible") is False, record["benchmark_id"]
+                    assert "NOT_EVALUATED" in boundary or "NOT_EVALUATED" in record.get("historical_transfer_boundary", ""), record["benchmark_id"]
+                    assert any(phrase in boundary.casefold() for phrase in ("do not infer", "no diagnosis or claim to know")), record["benchmark_id"]
         else:
             assert isinstance(doorway,dict), record["benchmark_id"]
             assert doorway.get("title","").strip(), record["benchmark_id"]
