@@ -186,9 +186,8 @@ def validate_learning_integrity(
     for record in approved:
         benchmark_id = str(record["benchmark_id"]).strip()
         pending_exact_text = (
-            record.get("runtime_transfer") is False
-            and (record.get("gold_star_capabilities") or {}).get("generation_class") == "user_approved_response_quality_exemplar"
-            and (record.get("gold_star_capabilities") or {}).get("standalone_response_quality_exemplar") is True
+            record.get("response_text_status") == "OWNER_SUPPLIED_RESPONSE_TEXT_CAPTURED_HASH_PENDING_2027-01-02"
+            and record.get("runtime_transfer") is False
         )
         if not str(record.get("query") or "").strip() and not pending_exact_text:
             raise GoldStarRegistryIntegrityError(
@@ -441,9 +440,8 @@ def _load_lessons() -> List[Dict[str, Any]]:
         # Owner-approved inventory entries whose exact response text has not
         # been frozen are not runtime lessons and must never enter retrieval.
         if (
-            record.get("runtime_transfer") is False
-            and (record.get("gold_star_capabilities") or {}).get("generation_class") == "user_approved_response_quality_exemplar"
-            and (record.get("gold_star_capabilities") or {}).get("standalone_response_quality_exemplar") is True
+            record.get("response_text_status") == "OWNER_SUPPLIED_RESPONSE_TEXT_CAPTURED_HASH_PENDING_2027-01-02"
+            and record.get("runtime_transfer") is False
         ):
             continue
         # Central quality gate blocks stale approved projections and failed/revoked/pending
