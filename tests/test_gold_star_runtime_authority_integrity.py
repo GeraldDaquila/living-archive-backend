@@ -48,9 +48,9 @@ def test_historical_secondary_2810_approval_does_not_grant_runtime_authority():
     from general_guide_gold_standards import resolve_exact_gold_standard
 
     query = "How do fear, identity, belonging, and status influence judgment?"
-    secondary = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    canonical_path = REGISTRY.with_name("gold_standard_registry.json")
-    canonical = json.loads(canonical_path.read_text(encoding="utf-8"))
+    secondary_path = REGISTRY.with_name("gold_star_registry.json")
+    secondary = json.loads(secondary_path.read_text(encoding="utf-8"))
+    canonical = json.loads(REGISTRY.read_text(encoding="utf-8"))
 
     historical = next(
         record for record in secondary["records"]
