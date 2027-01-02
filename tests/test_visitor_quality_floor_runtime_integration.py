@@ -1,34 +1,43 @@
 from pathlib import Path
 
 
-def test_final_visitor_boundary_enforces_floor_after_all_answer_mutations():
+def test_final_visitor_boundary_enforces_floor_after_registered_recovery_and_before_serialization():
     source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
-    floor = source.index("visitor_quality_floor_arbitration")
-    terminal_floor = source.index("apply_response_floor_boundary", floor)
-    serialization = source.index("encoded = json.dumps(", terminal_floor)
-    assert floor < terminal_floor < serialization
-    assert "improvement_evidence=None" in source[floor:terminal_floor]
-    assert "llm_candidate_admitted" in source[floor:terminal_floor]
+    registered_doorway = source.index("apply_registered_query_doorway")
+    final_floor = source.index("enforce_final_delivery_floor(query, safe_payload)")
+    friendship_recovery = source.index("build_lived_friendship_boundary_recovery", final_floor)
+    serialization = source.index("encoded = json.dumps(", final_floor)
+
+    assert registered_doorway < final_floor < friendship_recovery < serialization
+    floor_block = source[final_floor:friendship_recovery]
+    assert '"baseline_unavailable"' in floor_block
+    assert "_outer_status = 503" in floor_block
 
 
-def test_exact_gold_star_answer_is_exempt_from_provider_arbitration():
-    source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
-    arbitration = source.index("_provider_candidate_present = bool(")
-    exact_authority = source.rindex("_terminal_exact_standard = (", 0, arbitration)
-    block = source[arbitration:source.index("from gold_star_response_floor import apply_response_floor_boundary", arbitration)]
-    assert "_terminal_exact_standard is None" in block
-    assert "_final_exact_gold_standard_authority(query)" in source[exact_authority:arbitration]
+def test_exact_gold_star_and_deterministic_answers_are_exempt_from_provider_arbitration():
+    source = (Path(__file__).resolve().parents[1] / "gold_star_baseline.py").read_text(encoding="utf-8")
+    assert 'provenance_class in {' in source
+    assert '"llm", "provider", "provider_composition", "llm_composition"' in source
+    assert '"gold_star_registry"' in source
+    assert '"gold_standard_registry"' in source
+    assert '"approved-semantic-reference"' in source
+    assert 'if not provider_candidate:' in source
+    assert '"not_applicable_non_provider"' in source
 
 
-def test_unverified_provider_answer_is_replaced_by_deterministic_floor():
-    source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
-    start = source.index("_provider_candidate_present = bool(")
-    end = source.index("from gold_star_response_floor import apply_response_floor_boundary", start)
-    block = source[start:end]
-    assert "_compose_quality_floor(query)" in block
-    assert "improvement_evidence=None" in block
-    assert 'safe_payload["response"] = _deterministic_floor' in block
-    assert "visitor_quality_floor_unavailable" in block
+def test_unverified_provider_answer_is_replaced_or_withheld_by_validated_independent_floor():
+    baseline = (Path(__file__).resolve().parents[1] / "gold_star_baseline.py").read_text(encoding="utf-8")
+    main = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
+
+    assert 'if not has_registered_recovery(question):' in baseline
+    assert '"status": "validated"' in baseline
+    assert 'return {"payload": result, "state": "baseline_unavailable"}' in baseline
+    assert 'return {"payload": result, "state": "baseline_restored_final_delivery"}' in baseline
+    final_floor = main.index("enforce_final_delivery_floor(query, safe_payload)")
+    serialization = main.index("encoded = json.dumps(", final_floor)
+    block = main[final_floor:serialization]
+    assert '"baseline_restored_final_delivery"' in block
+    assert '"baseline_unavailable"' in block
     assert "_outer_status = 503" in block
 
 
@@ -39,14 +48,17 @@ def test_policy_docs_distinguish_gold_star_count_from_visitor_quality():
 
 
 def test_canonical_and_deterministic_responses_are_not_misclassified_as_llm_candidates():
-    source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
-    start = source.index("_provider_candidate_present = bool(")
-    end = source.index("from gold_star_response_floor import apply_response_floor_boundary", start)
-    block = source[start:end]
-    assert "deterministic-contract-recovery" in block
-    assert "approved-reference" in block
-    assert "approved-semantic-reference" in block
-    assert "gold_standard_registry" in block
+    source = (Path(__file__).resolve().parents[1] / "gold_star_baseline.py").read_text(encoding="utf-8")
+    provider_class = source[source.index("provider_candidate = ("):source.index("if not provider_candidate:")]
+    assert 'if provenance_class in {' in provider_class
+    assert '"deterministic_recovery"' in provider_class
+    assert '"gold_star_registry"' in provider_class
+    assert '"gold_standard_registry"' in provider_class
+    assert '"visitor_quality_floor_arbitration"' in provider_class
+    assert '"gold_star_provider_independent_baseline"' in provider_class
+    assert '"deterministic-contract-recovery"' in provider_class
+    assert '"approved-reference"' in provider_class
+    assert '"approved-semantic-reference"' in provider_class
 
 
 def test_semantic_gold_star_match_is_immutable_through_terminal_floor_and_continuation():
