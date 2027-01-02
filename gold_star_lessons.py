@@ -186,8 +186,7 @@ def validate_learning_integrity(
     for record in approved:
         benchmark_id = str(record["benchmark_id"]).strip()
         pending_exact_text = (
-            record.get("response_text_status") == "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN"
-            and record.get("runtime_transfer") is False
+            record.get("runtime_transfer") is False
             and (record.get("gold_star_capabilities") or {}).get("generation_class") == "user_approved_response_quality_exemplar"
             and (record.get("gold_star_capabilities") or {}).get("standalone_response_quality_exemplar") is True
         )
@@ -441,7 +440,11 @@ def _load_lessons() -> List[Dict[str, Any]]:
             continue
         # Owner-approved inventory entries whose exact response text has not
         # been frozen are not runtime lessons and must never enter retrieval.
-        if record.get("response_text_status") == "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN":
+        if (
+            record.get("runtime_transfer") is False
+            and (record.get("gold_star_capabilities") or {}).get("generation_class") == "user_approved_response_quality_exemplar"
+            and (record.get("gold_star_capabilities") or {}).get("standalone_response_quality_exemplar") is True
+        ):
             continue
         # Central quality gate blocks stale approved projections and failed/revoked/pending
         # records before they can enter transfer, fallback, or lesson-selection pools.
