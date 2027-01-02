@@ -424,7 +424,7 @@ jobs:
               encoding="utf-8",
           )
           if failures:
-              print("DUAL-SERVICE DECEMBER 31 SEVEN-QUESTION VISITOR ACCEPTANCE FAILED")
+              print("DUAL-SERVICE FOURTEEN-PROMPT VISITOR ACCEPTANCE FAILED")
               for failure in failures:
                   print("ACCEPTANCE FAILURE: " + failure)
               raise SystemExit(
