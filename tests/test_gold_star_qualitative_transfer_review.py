@@ -231,7 +231,8 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
     ]
     for record in approved:
         capabilities = record.get("gold_star_capabilities") or {}
-        if not str(record.get("query") or "").strip():
+        non_runtime_without_query = not str(record.get("query") or "").strip()
+        if non_runtime_without_query:
             assert record.get("runtime_transfer") is False, record["benchmark_id"]
             assert capabilities.get("exact_answer_authority") is False, record["benchmark_id"]
         assert str(record.get("expected_response") or "").strip(), record["benchmark_id"]
@@ -268,7 +269,7 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
         else:
             assert record.get("runtime_transfer") is True, record["benchmark_id"]
             assert capabilities.get("active_quality_contributor") is True, record["benchmark_id"]
-        assert record.get("assertions") or pending_exact_text, record["benchmark_id"]
+        assert record.get("assertions"), record["benchmark_id"]
 
         legacy = record.get("legacy_approval_grandfathered") is True
         provenance = record.get("provenance")
@@ -284,7 +285,7 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
             rating = record.get("rating_out_of_10", record.get("rating"))
             assessment = record.get("assistant_assessment_out_of_10")
             assert (
-                pending_exact_text
+                non_runtime_without_query
                 or isinstance(rating, (int, float))
                 or (
                     isinstance(assessment, (int, float))
