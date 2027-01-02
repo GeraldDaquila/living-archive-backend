@@ -37,14 +37,27 @@ def test_registry_is_the_authoritative_gold_standard_floor():
 
     # The seven newly frozen owner-approved responses are exact-question
     # serving authorities, not transferable runtime-learning/evaluation lessons.
+    january_2027_exact_benchmark_ids = {
+        "constitutional_foundations",
+        "contradictory_archive_documents",
+        "governance_architecture",
+        "stewardship_vs_coercive_control",
+        "principles_to_practice",
+        "incomplete_ambiguous_evidence",
+        "intentional_community_application",
+    }
     exact_only_records = [
         record for record in registry["records"]
-        if record.get("subsystem") == "general-purpose-guide"
+        if record.get("benchmark_id") in january_2027_exact_benchmark_ids
+    ]
+    assert {record.get("benchmark_id") for record in exact_only_records} == january_2027_exact_benchmark_ids
+    assert all(
+        record.get("subsystem") == "general-purpose-guide"
         and record.get("status") == "USER_APPROVED_GOLD_STANDARD"
         and record.get("runtime_transfer") is False
         and record.get("gold_star_capabilities", {}).get("exact_question_only_serving") is True
-    ]
-    assert len(exact_only_records) == 7, "The seven owner-approved exact responses must remain outside the transferable learning floor."
+        for record in exact_only_records
+    ), "The seven January 2027 owner-approved exact responses must remain outside the transferable learning floor."
     assert all(
         record.get("query")
         and record.get("expected_response")
