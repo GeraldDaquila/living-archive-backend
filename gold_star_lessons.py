@@ -186,7 +186,10 @@ def validate_learning_integrity(
     for record in approved:
         benchmark_id = str(record["benchmark_id"]).strip()
         pending_exact_text = (
-            record.get("response_text_status") == "OWNER_SUPPLIED_RESPONSE_TEXT_CAPTURED_HASH_PENDING_2027-01-02"
+            record.get("response_text_status") in {
+                "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN",
+                "OWNER_SUPPLIED_RESPONSE_TEXT_CAPTURED_HASH_PENDING_2027-01-02",
+            }
             and record.get("runtime_transfer") is False
         )
         if not str(record.get("query") or "").strip() and not pending_exact_text:
@@ -440,7 +443,10 @@ def _load_lessons() -> List[Dict[str, Any]]:
         # Owner-approved inventory entries whose exact response text has not
         # been frozen are not runtime lessons and must never enter retrieval.
         if (
-            record.get("response_text_status") == "OWNER_SUPPLIED_RESPONSE_TEXT_CAPTURED_HASH_PENDING_2027-01-02"
+            record.get("response_text_status") in {
+                "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN",
+                "OWNER_SUPPLIED_RESPONSE_TEXT_CAPTURED_HASH_PENDING_2027-01-02",
+            }
             and record.get("runtime_transfer") is False
         ):
             continue
