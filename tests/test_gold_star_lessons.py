@@ -103,13 +103,7 @@ def test_registry_inventory_reconciles_all_quality_admitted_gold_stars_into_lear
         record["benchmark_id"] for record in registry["records"]
         if record.get("status") == "USER_APPROVED_GOLD_STANDARD"
         and gold_star_quality_admitted(record)
-        and not (
-            record.get("response_text_status") in {
-                "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN",
-                "OWNER_SUPPLIED_RESPONSE_TEXT_CAPTURED_HASH_PENDING_2027-01-02",
-            }
-            and record.get("runtime_transfer") is False
-        )
+        and bool(str(record.get("query") or "").strip())
     }
     actual = {item["id"] for item in lessons._LESSONS}
     assert actual == expected
