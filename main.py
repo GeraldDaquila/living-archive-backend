@@ -22108,6 +22108,12 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                             "The Guide final delivery boundary: provider candidate "
                             "rejected; independent Gold Star baseline restored."
                         )
+                    elif _final_floor_result.get("state") == "baseline_unavailable":
+                        _outer_status = 503
+                        print(
+                            "The Guide final delivery boundary: withheld provider "
+                            "candidate because no validated independent baseline exists."
+                        )
 
                 # Final friendship-boundary completeness check. Earlier response-floor
                 # recovery can admit a generic answer that is broadly coherent but does
